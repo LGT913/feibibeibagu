@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- 公共头部片段 — 星穹铁道深空风格 -->
+<!-- 全局星空粒子背景 -->
+<div class="stars-container" id="starsContainer"></div>
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<header th:fragment="header" class="navbar">
+    <a th:href="@{/}" class="brand">✦ 菲比学Java</a>
+    <div class="nav-links">
+        <a th:href="@{/}">首页</a>
+        <a th:href="@{/wrong-book}">错题集
+            <span class="badge" id="wrongCountBadge" th:text="${wrongCount}" th:if="${wrongCount != null and wrongCount > 0}">0</span>
+        </a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">管理后台</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" style="background:none;border:none;color:#a8a8c8;cursor:pointer;font-size:14px;padding:0;transition:color 0.3s"
+                    onmouseover="this.style.color='#e8e8f0'" onmouseout="this.style.color='#a8a8c8'">退出</button>
+        </form>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">管理员登录</a>
+    </div>
+</header>
+
+<!-- 星空粒子生成脚本（轻量化） -->
+<script>
+(function() {
+    var container = document.getElementById('starsContainer');
+    if (!container) return;
+    var count = 60;
+    for (var i = 0; i < count; i++) {
+        var star = document.createElement('div');
+        star.className = 'star';
+        var size = Math.random() * 2.5 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--opacity', Math.random() * 0.6 + 0.2);
+        star.style.setProperty('--duration', (Math.random() * 12 + 8) + 's');
+        star.style.animationDelay = (Math.random() * 10) + 's';
+        container.appendChild(star);
+    }
+})();
+</script>
+</html>

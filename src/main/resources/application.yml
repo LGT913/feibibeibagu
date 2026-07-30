@@ -1,0 +1,85 @@
+# ========== 服务器配置 ==========
+server:
+  port: 8081
+  # Tomcat 编码与上传限制
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  tomcat:
+    max-swallow-size: 20MB
+
+spring:
+  # ========== 应用配置 ==========
+  application:
+    name: feibi-java
+
+  # ========== Thymeleaf 模板引擎配置 ==========
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: false # 生产环境建议改为 true
+
+  # ========== 禁用欢迎页自动映射（由 Controller 管理 / 路由） ==========
+  mvc:
+    welcome-page: none
+
+  # ========== 数据源配置 ==========
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址：请按实际环境修改 feibi_java 库名、主机、端口
+    url: jdbc:mysql://localhost:3306/feibi_java?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 10
+      connection-timeout: 30000
+
+  # ========== 文件上传限制 ==========
+  servlet:
+    multipart:
+      max-file-size: 10MB      # 单文件最大 10MB
+      max-request-size: 20MB   # 单次请求最大 20MB
+
+  # ========== Spring Security 配置：密码加密由 SecurityConfig 注入 BCryptPasswordEncoder ==========
+# security 配置见 SecurityConfig.java
+
+# ========== MyBatis-Plus 配置 ==========
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产环境关闭控制台 SQL 打印，调试阶段可开启
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ========== 自定义业务配置 ==========
+feibi:
+  # 文件上传根目录（绝对路径），上传文件将存放在此目录下，与代码隔离
+  # Windows 示例：D:/feibi/uploads
+  # Linux 示例：/opt/feibi/uploads
+  upload-path: D:/feibi/uploads
+  # 上传文件允许的扩展名（白名单）
+  allowed-extensions: txt,md,jpg,jpeg,png,gif
+  # 图片上传允许的扩展名
+  image-extensions: jpg,jpeg,png,gif
+  # 错题集 Cookie 名称与有效期（秒），游客错题集保存在此 Cookie
+  wrong-book-cookie: feibi_wrong_book
+  wrong-book-cookie-max-age: 2592000  # 30 天
+  # 游客错题数据保留天数，超过此天数的数据由定时任务清理
+  guest-wrong-book-expire-days: 7
+
+# ========== 日志配置 ==========
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: INFO
+    com.feibi.java: DEBUG
+    org.springframework.security: INFO
+    com.feibi.java.mapper: INFO

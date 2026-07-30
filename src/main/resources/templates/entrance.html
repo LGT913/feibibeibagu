@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菲比学Java</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* ===================== 入场背景容器 ===================== */
+        .enter-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            /* 增加 background-origin，渲染基准稳定 */
+            background: url('/starrail_bg.jpg') center / cover no-repeat;
+            background-origin: border-box;
+            /* 先固定初始视角，动画缓慢向前推进，匹配列车前进方向 */
+            animation: trainPushForward 6s ease-in-out forwards;
+        }
+
+        /* 刚开始显示完整图片，结束时仅微幅向右上方推进，匹配列车前进视觉 */
+        @keyframes trainPushForward {
+            0%   {
+                transform: scale(1) translate(0, 0);
+            }
+            50%  {
+                transform: scale(1.02) translate(8px, -4px);
+            }
+            100% {
+                transform: scale(1.04) translate(16px, -8px);
+            }
+        }
+
+        /* ===================== 星光拉轨效果 ===================== */
+        .star-trail {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: starTrailFly 1.8s linear forwards;
+        }
+
+        @keyframes starTrailFly {
+            0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+            20%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(120px, 60px) scale(1.2); }
+        }
+
+        /* ===================== 列车车头呼吸光 ===================== */
+        .train-light-glow {
+            position: absolute;
+            left: 42%;
+            top: 45%;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(120, 190, 255, 0.45) 0%, transparent 70%);
+            animation: lightBreath 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes lightBreath {
+            0%,100% { opacity: 0.4; transform: scale(0.9); }
+            50%     { opacity: 0.85; transform: scale(1.15); }
+        }
+
+        /* ===================== 暗色遮罩 ===================== */
+        .dark-mask {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(transparent 42%, rgba(0, 5, 25, 0.55));
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* ===================== 星空粒子画布 ===================== */
+        #starCanvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* ===================== 底部按钮区域 ===================== */
+        .enter-btn-group {
+            position: absolute;
+            bottom: 110px;
+            width: 100%;
+            display: flex;
+            gap: 36px;
+            justify-content: center;
+            z-index: 10;
+
+            /* 按钮先隐藏，等待动画结束后淡入 */
+            opacity: 0;
+            animation: fadeInButtons 1.8s ease-out forwards;
+            animation-delay: 5s;
+        }
+
+        @keyframes fadeInButtons {
+            0%   { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===================== 按钮样式 ===================== */
+        .enter-btn {
+            width: 250px;
+            height: 64px;
+            font-size: 19px;
+            letter-spacing: 5px;
+            border: 1px solid rgba(170, 210, 255, 0.4);
+            background: rgba(18, 32, 58, 0.32);
+            backdrop-filter: blur(8px);
+            color: #e6f2ff;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            /* 按钮初始不可点击，等待入场动画完成 */
+            pointer-events: none;
+        }
+
+        .enter-btn.show {
+            pointer-events: auto;
+        }
+
+        .enter-btn:hover {
+            background: rgba(50, 115, 200, 0.42);
+            box-shadow: 0 0 26px rgba(100, 175, 255, 0.6);
+            border-color: rgba(200, 230, 255, 0.8);
+        }
+
+        /* ===================== 页面转场黑屏 ===================== */
+        .transition-screen {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            opacity: 0;
+            z-index: 9999;
+            pointer-events: none;
+            transition: opacity 0.7s ease;
+        }
+
+        .transition-screen.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="enter-wrapper">
+        <!-- 列车光效 -->
+        <div class="train-light-glow"></div>
+        <!-- 暗色遮罩 -->
+        <div class="dark-mask"></div>
+        <!-- 星空粒子 -->
+        <canvas id="starCanvas"></canvas>
+
+        <!-- 底部按钮 -->
+        <div class="enter-btn-group">
+            <a href="javascript:void(0)" class="enter-btn" id="visitorBtn">✦ 游客通道</a>
+            <a href="javascript:void(0)" class="enter-btn" id="adminBtn">◇ 管理员通道</a>
+        </div>
+    </div>
+
+    <!-- 黑屏转场 -->
+    <div class="transition-screen" id="transCover"></div>
+
+    <script>
+        // ===================== 星空粒子动画 =====================
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function createStars(count = 130) {
+            stars = [];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.2 + 0.2,
+                    speedX: (Math.random() - 0.5) * 0.35,
+                    speedY: (Math.random() - 0.5) * 0.35,
+                    alpha: Math.random()
+                });
+            }
+        }
+
+        createStars();
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.x += star.speedX;
+                star.y += star.speedY;
+
+                if (star.x < 0) star.x = canvas.width;
+                if (star.x > canvas.width) star.x = 0;
+                if (star.y < 0) star.y = canvas.height;
+                if (star.y > canvas.height) star.y = 0;
+
+                star.alpha += (Math.random() - 0.5) * 0.015;
+                star.alpha = Math.max(0.1, Math.min(1, star.alpha));
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(220, 240, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+
+        animateStars();
+
+        // ===================== 星光拉轨动画 =====================
+        function createStarTrail() {
+            const wrapper = document.querySelector('.enter-wrapper');
+            const trail = document.createElement('div');
+            trail.classList.add('star-trail');
+
+            const startX = Math.random() * canvas.width * 0.4 + canvas.width * 0.15;
+            const startY = Math.random() * canvas.height * 0.5 + canvas.height * 0.2;
+
+            trail.style.left = startX + 'px';
+            trail.style.top = startY + 'px';
+
+            wrapper.appendChild(trail);
+
+            setTimeout(() => trail.remove(), 1800);
+        }
+
+        // 前4秒持续生成星光拉轨，模拟列车高速前进
+        const trailTimer = setInterval(createStarTrail, 1200);
+        setTimeout(() => clearInterval(trailTimer), 4000);
+
+        // ===================== 按钮延迟可点击 =====================
+        const enterBtns = document.querySelectorAll('.enter-btn');
+
+        // 5秒后按钮可点击，配合淡入动画
+        setTimeout(() => {
+            enterBtns.forEach(btn => btn.classList.add('show'));
+        }, 5000);
+
+        // ===================== 页面跳转逻辑 =====================
+        const transCover = document.getElementById("transCover");
+
+        document.getElementById("visitorBtn").onclick = () => {
+            transCover.classList.add("active");
+            setTimeout(() => {
+                location.href = "/index";
+            }, 700);
+        };
+
+        document.getElementById("adminBtn").onclick = () => {
+            transCover.classList.add("active");
+            setTimeout(() => {
+                location.href = "/login";
+            }, 700);
+        };
+    </script>
+</body>
+</html>

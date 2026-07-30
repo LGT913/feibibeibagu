@@ -1,0 +1,43 @@
+# ========== Java 编译产物 ==========
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# ========== IDE 配置 ==========
+.idea/
+*.iml
+*.ipr
+*.iws
+.settings/
+.project
+.classpath
+.vscode/
+
+# ========== Maven ==========
+!/target/*.jar
+log/
+
+# ========== 系统文件 ==========
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========== 配置密钥 ==========
+application-local.yml
+application-dev.yml
+application-prod.yml
+*.key
+*.p12
+*.jks
+*.cer
+
+# ========== 环境变量 / 密钥 ==========
+.env
+.env.local
+*.env
+
+# ========== 日志 ==========
+logs/
+*.log.gz

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刷题 - 菲比学Java</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container" style="margin-top:48px">
+    <div class="glass-card quiz-box">
+        <div class="quiz-meta" th:if="${category != null}">
+            ✦ 当前题库：<strong th:text="${category.name}" style="color:var(--accent-purple-light)">分类</strong>
+        </div>
+        <div class="quiz-meta" th:if="${category == null and mode == 'wrong'}">
+            ✦ 错题集刷题模式
+        </div>
+
+        <div id="questionBox" th:style="${question == null ? 'display:none' : 'display:block'}">
+            <div class="quiz-question" id="questionTitle" th:text="${question != null ? question.title : ''}"></div>
+            <img id="questionImage" class="quiz-image"
+                 th:src="${question != null ? question.imageUrl : ''}" style="display:none">
+            <div class="answer-toggle" id="answerToggle" onclick="toggleAnswer()" style="display:none">✦ 查看参考答案</div>
+            <div class="answer-text" id="answerText" th:text="${question != null ? question.answer : ''}"></div>
+
+            <div class="quiz-actions">
+                <button class="btn-know" onclick="onKnow()">✦ 知道</button>
+                <button class="btn-unknown" onclick="onUnknown()">✦ 不知道</button>
+            </div>
+        </div>
+
+        <div id="emptyTip" class="quiz-empty" th:style="${question == null ? 'display:block' : 'display:none'}">
+            <span style="font-size:32px;display:block;margin-bottom:12px">✦</span>
+            暂无题目，请先在后台添加题目
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+<script th:inline="javascript">
+    const mode = /*[[${mode}]]*/ 'category';
+    const categoryId = /*[[${category != null ? category.id : null}]]*/ null;
+    const firstId = /*[[${question != null ? question.id : null}]]*/ null;
+    initQuiz(mode, categoryId, firstId);
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>分类管理 - 菲比学Java</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a th:href="@{/admin/dashboard}">✦ 后台首页</a>
+        <a th:href="@{/admin/questions}">✦ 题目管理</a>
+        <a th:href="@{/admin/categories}" class="active">✦ 分类管理</a>
+        <a th:href="@{/admin/ai-generate}">✦ AI生成题目</a>
+        <a th:href="@{/admin/images}">✦ 图片素材</a>
+        <a th:href="@{/}">✦ 返回前台</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" style="width:100%;text-align:left;background:none;border:none;color:#a8a8c8;cursor:pointer;padding:14px 28px;font-size:14px;border-left:3px solid transparent;transition:all 0.3s"
+                    onmouseover="this.style.color='#e8e8f0';this.style.borderLeftColor='#6c5ce7';this.style.background='rgba(108,92,231,0.08)'"
+                    onmouseout="this.style.color='#a8a8c8';this.style.borderLeftColor='transparent';this.style.background='transparent'">✦ 退出登录</button>
+        </form>
+    </div>
+
+    <div class="admin-content">
+        <div class="glass-card">
+            <div class="toolbar">
+                <div class="glass-card-title" style="margin:0;border:0;padding:0;font-size:18px">✦ 分类管理</div>
+                <button class="btn btn-success" onclick="openCategoryModal()">✦ 新增分类</button>
+            </div>
+            <div class="alert alert-info">
+                顶级分类请将父分类填 0；项目深挖题下可继续新增子分类。有题目或子分类时无法删除。
+            </div>
+            <div id="categoryTree">
+                <div class="empty-tip">✦ 加载中...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分类新增/编辑弹窗 -->
+<div class="modal-mask" id="cModal">
+    <div class="modal">
+        <div class="modal-title">✦ 分类编辑</div>
+        <form onsubmit="submitCategory();return false">
+            <input type="hidden" id="cId">
+            <div class="form-group">
+                <label>分类名称 *</label>
+                <input type="text" id="cName" class="form-control" required maxlength="64">
+            </div>
+            <div class="form-group">
+                <label>父分类ID（0表示顶级） *</label>
+                <input type="number" id="cParentId" class="form-control" required value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>排序（越小越靠前）</label>
+                <input type="number" id="cSort" class="form-control" value="0" min="0">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-default" onclick="closeCategoryModal()">取消</button>
+                <button type="submit" class="btn btn-success">✦ 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+    loadCategoryTree();
+</script>
+</body>
+</html>

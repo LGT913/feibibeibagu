@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>出错了 - 菲比学Java</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container-narrow" style="margin-top:80px">
+    <div class="glass-card" style="text-align:center;padding:48px 32px">
+        <div style="font-size:48px;margin-bottom:16px;opacity:0.4">✦</div>
+        <h2 style="margin-bottom:12px;color:var(--text-primary)">页面出错了</h2>
+        <p style="color:var(--text-muted);font-size:14px" th:text="${message != null ? message : '系统繁忙，请稍后重试'}">系统繁忙</p>
+        <p style="margin-top:24px"><a th:href="@{/}" class="btn">✦ 返回首页</a></p>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

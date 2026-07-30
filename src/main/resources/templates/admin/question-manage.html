@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>题目管理 - 菲比学Java</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a th:href="@{/admin/dashboard}">✦ 后台首页</a>
+        <a th:href="@{/admin/questions}" class="active">✦ 题目管理</a>
+        <a th:href="@{/admin/categories}">✦ 分类管理</a>
+        <a th:href="@{/admin/ai-generate}">✦ AI生成题目</a>
+        <a th:href="@{/admin/images}">✦ 图片素材</a>
+        <a th:href="@{/}">✦ 返回前台</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" style="width:100%;text-align:left;background:none;border:none;color:#a8a8c8;cursor:pointer;padding:14px 28px;font-size:14px;border-left:3px solid transparent;transition:all 0.3s"
+                    onmouseover="this.style.color='#e8e8f0';this.style.borderLeftColor='#6c5ce7';this.style.background='rgba(108,92,231,0.08)'"
+                    onmouseout="this.style.color='#a8a8c8';this.style.borderLeftColor='transparent';this.style.background='transparent'">✦ 退出登录</button>
+        </form>
+    </div>
+
+    <div class="admin-content">
+        <div class="glass-card">
+            <div class="toolbar">
+                <div class="glass-card-title" style="margin:0;border:0;padding:0;font-size:18px">✦ 题目管理</div>
+                <div>
+                    <button class="btn btn-success" onclick="openQuestionModal(null)">✦ 新增题目</button>
+                </div>
+            </div>
+
+            <div class="filters" style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap">
+                <select id="filterCategory" class="form-control" style="width:auto" onchange="loadQuestions(1)">
+                    <option value="">全部分类</option>
+                </select>
+                <input type="text" id="filterKeyword" class="form-control" style="width:240px" placeholder="按题目关键词搜索">
+                <button class="btn btn-sm" onclick="loadQuestions(1)">✦ 搜索</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr><th width="60">ID</th><th width="80">分类</th><th>题目</th><th>答案摘要</th><th width="140">操作</th></tr>
+                    </thead>
+                    <tbody id="questionTbody">
+                    <tr><td colspan="5" class="empty-tip">✦ 加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 题目新增/编辑弹窗 -->
+<div class="modal-mask" id="qModal">
+    <div class="modal">
+        <div class="modal-title">✦ 题目编辑</div>
+        <form onsubmit="submitQuestion();return false">
+            <input type="hidden" id="qId">
+            <div class="form-group">
+                <label>所属分类 *</label>
+                <select id="qCategoryId" class="form-control" required>
+                    <option value="">请选择分类</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>题目内容 *</label>
+                <textarea id="qTitle" class="form-control" required maxlength="500"></textarea>
+            </div>
+            <div class="form-group">
+                <label>参考答案</label>
+                <textarea id="qAnswer" class="form-control" maxlength="2000"></textarea>
+            </div>
+            <div class="form-group">
+                <label>配图URL（可选）</label>
+                <input type="text" id="qImageUrl" class="form-control" maxlength="255" placeholder="如 /uploads/xxx.png">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-default" onclick="closeQuestionModal()">取消</button>
+                <button type="submit" class="btn btn-success">✦ 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+    loadCategoryTree();
+    loadQuestions(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菲比学Java · 管理员登录</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* 登录页专用：背景图片 + 75%透明容器 */
+        .login-page-bg {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: #070a1a url('/images/1.png') center/cover no-repeat fixed;
+        }
+
+        .login-page-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 10, 26, 0.35);
+            z-index: 0;
+        }
+
+        .login-panel-overlay {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .login-card-translucent {
+            background: rgba(10, 14, 39, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 16px;
+            padding: 40px 36px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 40px rgba(108, 92, 231, 0.08);
+        }
+
+        .login-card-translucent .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 28px;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(162, 155, 254, 0.2);
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .login-card-translucent .form-group label {
+            color: rgba(232, 232, 240, 0.85);
+        }
+
+        .login-card-translucent .form-control {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .login-card-translucent .form-control:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.2);
+        }
+
+        .login-card-translucent .form-control::placeholder {
+            color: rgba(232, 232, 240, 0.35);
+        }
+
+        .login-card-translucent .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 50px;
+            margin-top: 8px;
+        }
+
+        .login-brand-small {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .login-brand-small h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a29bfe, #81ecec);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .login-brand-small p {
+            color: rgba(168, 168, 200, 0.5);
+            font-size: 13px;
+            margin-top: 6px;
+            letter-spacing: 4px;
+        }
+
+        .login-back-link {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .login-back-link a {
+            color: rgba(168, 168, 200, 0.5);
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .login-back-link a:hover {
+            color: rgba(168, 168, 200, 0.8);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="login-page-bg">
+<!-- 星空粒子 -->
+<div class="stars-container" id="starsContainer"></div>
+
+<div class="login-panel-overlay">
+    <div class="login-brand-small">
+        <h1>✦ 菲比学Java</h1>
+        <p>管理员登录</p>
+    </div>
+
+    <div class="login-card-translucent">
+        <div class="alert alert-danger" th:if="${error != null}" th:text="${error}">错误信息</div>
+        <div class="alert alert-success" th:if="${msg != null}" th:text="${msg}">提示信息</div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label>✦ 用户名</label>
+                <input type="text" name="username" class="form-control" placeholder="请输入管理员用户名" required maxlength="64">
+            </div>
+            <div class="form-group">
+                <label>✦ 密码</label>
+                <input type="password" name="password" class="form-control" placeholder="请输入密码" required maxlength="64">
+            </div>
+            <button type="submit" class="btn">登 录</button>
+        </form>
+    </div>
+
+    <div class="login-back-link">
+        <a href="/">✦ 返回首页</a>
+    </div>
+</div>
+
+<script>
+(function() {
+    var container = document.getElementById('starsContainer');
+    if (!container) return;
+    var count = 60;
+    for (var i = 0; i < count; i++) {
+        var star = document.createElement('div');
+        star.className = 'star';
+        var size = Math.random() * 2.5 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.setProperty('--opacity', Math.random() * 0.5 + 0.15);
+        star.style.setProperty('--duration', (Math.random() * 12 + 8) + 's');
+        star.style.animationDelay = (Math.random() * 10) + 's';
+        container.appendChild(star);
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>图片素材上传 - 菲比学Java</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a th:href="@{/admin/dashboard}">✦ 后台首页</a>
+        <a th:href="@{/admin/questions}">✦ 题目管理</a>
+        <a th:href="@{/admin/categories}">✦ 分类管理</a>
+        <a th:href="@{/admin/ai-generate}">✦ AI生成题目</a>
+        <a th:href="@{/admin/images}" class="active">✦ 图片素材</a>
+        <a th:href="@{/}">✦ 返回前台</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" style="width:100%;text-align:left;background:none;border:none;color:#a8a8c8;cursor:pointer;padding:14px 28px;font-size:14px;border-left:3px solid transparent;transition:all 0.3s"
+                    onmouseover="this.style.color='#e8e8f0';this.style.borderLeftColor='#6c5ce7';this.style.background='rgba(108,92,231,0.08)'"
+                    onmouseout="this.style.color='#a8a8c8';this.style.borderLeftColor='transparent';this.style.background='transparent'">✦ 退出登录</button>
+        </form>
+    </div>
+
+    <div class="admin-content">
+        <div class="glass-card">
+            <div class="glass-card-title">✦ 图片素材上传</div>
+            <div class="alert alert-info">
+                上传题目配图或网站素材，仅支持 jpg / jpeg / png / gif，单文件最大 10MB。
+                上传后复制图片地址，可在题目编辑中作为配图URL填入。
+            </div>
+
+            <div class="form-group">
+                <label>选择图片</label>
+                <div class="upload-area" onclick="document.getElementById('imageFile').click()">
+                    <input type="file" id="imageFile" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif">
+                    <p>✦ 点击选择图片</p>
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="doImageUpload()">✦ 上传图片</button>
+
+            <div class="upload-result" id="imageResult"></div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
